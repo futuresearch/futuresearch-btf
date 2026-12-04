@@ -1,0 +1,21 @@
+# Runs in the public futuresearch/futuresearch-btf repo (synced from delphos): publishes to PyPI when a GitHub release
+# is published. Uses PyPI trusted publishing, so the repo needs a "pypi" environment and no token.
+
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish-pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build
+      - uses: pypa/gh-action-pypi-publish@release/v1

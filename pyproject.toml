@@ -1,0 +1,37 @@
+[project]
+name = "futuresearch-btf"
+dynamic = ["version"]
+# the code: Apache-2.0 (LICENSE-code.txt) from 0.5.3. The release's questions and run files have their own licence
+# (LICENSE.md in the release); corpus pages keep their own licences
+license = "Apache-2.0"
+license-files = ["LICENSE-code.txt"]
+readme = "README.md"
+description = "Offline research tools for BTF-3 open: BM25 search and paged reading over a question's frozen open corpus, an MCP server, a reference agent and a scorer."
+requires-python = ">=3.11"
+# tantivy pinned exactly: its BM25 scoring and tokenizer decide what search returns, and the release
+# promises the same results for the same query everywhere
+dependencies = ["numpy", "pandas>=2.0", "pyarrow", "tantivy==0.27.0"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2"]
+# litellm imports mcp inside completion() whenever tools are passed (seen in 1.106).
+# 1.106 is the oldest version tested with cache_control_injection_points (agent._cache_points).
+agent = ["litellm>=1.106", "mcp>=1.2"]
+
+[project.urls]
+Homepage = "https://evals.futuresearch.ai/btf3-open"
+Repository = "https://github.com/futuresearch/futuresearch-btf"
+Dataset = "https://huggingface.co/datasets/futuresearch-ai/BTF-3-open"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project.scripts]
+btf_tools = "btf_tools.__main__:main"
+
+[tool.setuptools]
+packages = ["btf_tools"]
+
+[tool.setuptools.dynamic]
+version = {attr = "btf_tools.__version__"}
