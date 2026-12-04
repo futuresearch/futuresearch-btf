@@ -1,6 +1,6 @@
 """A local HTTP server over a downloaded release: one process, every question, JSON in and out.
 
-    python -m btf_tools serve-http --data <release> [--host 127.0.0.1] [--port 8765] [--window-endpoints]
+    python -m futuresearch_btf serve-http --data <release> [--host 127.0.0.1] [--port 8765] [--window-endpoints]
 
 For harnesses not written in Python, and for agents running in separate containers. It uses only
 the standard library (a threaded `http.server`), so it needs nothing beyond the core install.
@@ -20,7 +20,7 @@ or `resolution_explanation`.
 Status codes are for harness mistakes (400 bad request, 401 missing or wrong token, 403 window
 endpoints off, 404 unknown path or question, 405 wrong method, 411 no Content-Length, 413 body too
 large); a model's mistake inside `/v1/call` is a 200 with `"ok": false`, as `ToolResult.to_dict()`.
-Set a token (`$BTF_TOOLS_TOKEN`, or `--token`) to require `Authorization: Bearer <token>` on every
+Set a token (`$FUTURESEARCH_BTF_TOKEN`, or `--token`) to require `Authorization: Bearer <token>` on every
 endpoint except `/v1/health`.
 """
 
@@ -319,7 +319,7 @@ def _authorized(header: str, token: str) -> bool:
 
 def _handler(api: Api, token: str | None, quiet: bool):
     class Handler(BaseHTTPRequestHandler):
-        server_version = f"btf_tools/{__version__}"
+        server_version = f"futuresearch_btf/{__version__}"
         protocol_version = "HTTP/1.1"
         # seconds a connection may sit idle or half-sent before it is dropped
         timeout = 60
@@ -327,7 +327,7 @@ def _handler(api: Api, token: str | None, quiet: bool):
         def log_message(self, format, *args):  # one line per request, on stderr
             if not quiet:
                 sys.stderr.write(
-                    f"btf_tools http: {self.address_string()} {format % args}\n"
+                    f"futuresearch_btf http: {self.address_string()} {format % args}\n"
                 )
 
         def _send(
@@ -414,7 +414,7 @@ def _handler(api: Api, token: str | None, quiet: bool):
                 self._send(e.status, {"ok": False, "error": str(e)}, allow=e.allow)
             except Exception as e:  # never leak a traceback to the client; log it
                 sys.stderr.write(
-                    f"btf_tools http: internal error on {self.path}: {type(e).__name__}: {e}\n"
+                    f"futuresearch_btf http: internal error on {self.path}: {type(e).__name__}: {e}\n"
                 )
                 self.close_connection = True
                 self._send(
@@ -466,24 +466,24 @@ def serve_http(
     quiet: bool = False,
     window_endpoints: bool = False,
 ) -> None:
-    token = token or os.environ.get("BTF_TOOLS_TOKEN") or None
+    token = token or os.environ.get("FUTURESEARCH_BTF_TOKEN") or None
     try:
         server = make_server(data, host, port, token, quiet, window_endpoints)
     except OSError as e:
         if e.errno == errno.EADDRINUSE:
             raise SystemExit(
-                f"btf_tools: port {port} is in use; pick another with --port (0 picks a free one)"
+                f"futuresearch_btf: port {port} is in use; pick another with --port (0 picks a free one)"
             ) from None
         raise
     where = f"http://{server.server_address[0]}:{server.server_address[1]}"
     auth = "bearer token required" if token else "no token"
     windows = ", per-window endpoints ON" if window_endpoints else ""
     sys.stderr.write(
-        f"btf_tools {__version__}: serving {data} on {where} ({auth}{windows})\n"
+        f"futuresearch_btf {__version__}: serving {data} on {where} ({auth}{windows})\n"
     )
     if host not in ("127.0.0.1", "localhost", "::1") and not token:
         sys.stderr.write(
-            "btf_tools: warning: listening beyond this machine without a token\n"
+            "futuresearch_btf: warning: listening beyond this machine without a token\n"
         )
     try:
         server.serve_forever()

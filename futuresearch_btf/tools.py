@@ -8,7 +8,7 @@ cannot drift between harnesses.
 
 Tools come in numbered toolsets, each frozen once released, so a run can be repeated exactly:
 
-- toolset 1 is what btf_tools 0.2.1 to 0.3.x offered, byte for byte.
+- toolset 1 is what 0.2.1 to 0.3.x offered, byte for byte.
 - toolset 2 (0.4.0) adds reading a page by URL, an optional `cited_doc_ids` on
   `submit_forecast`, refusals the model can act on (a missing query, a string cdf), the list of
   tools in the unknown-tool message, and tool results without \\u escapes for non-ASCII text.

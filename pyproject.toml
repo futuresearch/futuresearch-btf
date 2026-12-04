@@ -28,10 +28,10 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project.scripts]
-btf_tools = "btf_tools.__main__:main"
+futuresearch-btf = "futuresearch_btf.__main__:main"
 
 [tool.setuptools]
-packages = ["btf_tools"]
+packages = ["futuresearch_btf"]
 
 [tool.setuptools.dynamic]
-version = {attr = "btf_tools.__version__"}
+version = {attr = "futuresearch_btf.__version__"}

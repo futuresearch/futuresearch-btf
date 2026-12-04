@@ -2,12 +2,12 @@
 
 The stable API (see INTEGRATING.md): `Release` (questions, prompts, tool calls),
 `schemas` (tool definitions for OpenAI, Anthropic or MCP), `ToolResult`, `ERROR_CODES`,
-`UnknownQuestion`, `render` and `validate`; `btf_tools.score.score` scores a run file.
+`UnknownQuestion`, `render` and `validate`; `futuresearch_btf.score.score` scores a run file.
 """
 
 __version__ = "0.5.4"
 
-# the module (not the function), so btf_tools.score.score works after `import btf_tools`;
+# the module (not the function), so futuresearch_btf.score.score works after `import futuresearch_btf`;
 # re-exported by the alias, not __all__
 from . import score as score
 from .corpus import QuestionView, Release, UnknownQuestion

@@ -39,16 +39,16 @@ download folder, which takes about five minutes. Later searches take about a sec
 
 ```bash
 # list the questions, and search the pages one question was allowed to see
-python -m btf_tools questions --data btf3open | head
-python -m btf_tools search --data btf3open --question-id <question_id> "your query"
+python -m futuresearch_btf questions --data btf3open | head
+python -m futuresearch_btf search --data btf3open --question-id <question_id> "your query"
 
 # run the reference agent on two questions and score it
 export ANTHROPIC_API_KEY=...
-python -m btf_tools run --data btf3open --model anthropic/claude-sonnet-5 --question-ids <id1> <id2> --out runs/sonnet.jsonl
-python -m btf_tools score --data btf3open --runs runs/sonnet.jsonl
+python -m futuresearch_btf run --data btf3open --model anthropic/claude-sonnet-5 --question-ids <id1> <id2> --out runs/sonnet.jsonl
+python -m futuresearch_btf score --data btf3open --runs runs/sonnet.jsonl
 
 # the same questions with no research, as a baseline
-python -m btf_tools run --data btf3open --model anthropic/claude-sonnet-5 --closed-book --question-ids <id1> <id2> --out runs/sonnet-closed.jsonl
+python -m futuresearch_btf run --data btf3open --model anthropic/claude-sonnet-5 --closed-book --question-ids <id1> <id2> --out runs/sonnet-closed.jsonl
 ```
 
 `--model` takes any LiteLLM model string, such as `openai/gpt-6-astra` with `OPENAI_API_KEY` set. Drop
@@ -60,9 +60,9 @@ depending on the model, so try a few questions before running them all.
 
 ## Use your own agent
 
-- `python -m btf_tools serve --data btf3open --question-id <id> --out forecast.json` starts an MCP server for
+- `python -m futuresearch_btf serve --data btf3open --question-id <id> --out forecast.json` starts an MCP server for
   one question, with the tools `get_question`, `search`, `read_page` and `submit_forecast`.
-- `python -m btf_tools serve-http --data btf3open` serves every question over HTTP.
+- `python -m futuresearch_btf serve-http --data btf3open` serves every question over HTTP.
 - [`examples/`](https://github.com/futuresearch/futuresearch-btf/tree/main/examples) has harnesses for the OpenAI and
   Anthropic SDKs.
 

@@ -1,6 +1,6 @@
 """MCP server over one question's corpus, for any agent harness that speaks MCP.
 
-    python -m btf_tools serve --data <release dir> --question-id <id> --out forecast.json
+    python -m futuresearch_btf serve --data <release dir> --question-id <id> --out forecast.json
 
 Tools: `get_question`, `search`, `read_page`, `submit_forecast`, with the descriptions in
 `tools.TOOL_SPECS` and every call run through `Release.call_tool`, so they behave exactly as in

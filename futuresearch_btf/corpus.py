@@ -13,7 +13,7 @@ Search is BM25 (tantivy's: k1 1.2, b 0.75) over passages of about 150 words,
 each carrying its page's title. A page scores as its best passage, and that
 passage is the snippet. The index is built once per release on first use,
 single-threaded so that it comes out the same on every machine, and kept in
-`<release>/.btf_index/` (or `~/.cache/btf_tools/` if the release is read-only).
+`<release>/.btf_index/` (or `~/.cache/futuresearch_btf/` if the release is read-only).
 Results tie-break on `doc_id`, so the same query always returns the same list.
 """
 
@@ -285,7 +285,7 @@ class Release:
         get_question: bool = False,
         toolset: int | None = None,
     ):
-        """Run one tool call for one question; see `btf_tools.tools.call_tool`."""
+        """Run one tool call for one question; see `futuresearch_btf.tools.call_tool`."""
         from .tools import LATEST_TOOLSET, call_tool
 
         return call_tool(
@@ -355,13 +355,13 @@ def _stamp(root: str, size: int, mtime_ns: int) -> str:
 
 def _index_dir(rel: Release) -> Path:
     """`$BTF_INDEX_DIR/<stamp>` if set, else `<release>/.btf_index/<stamp>`, or
-    `~/.cache/btf_tools/<stamp>` when the release folder is read-only."""
+    `~/.cache/futuresearch_btf/<stamp>` when the release folder is read-only."""
     stamp = _stamp(str(rel.root.resolve()), *rel._pages_sig)
     if os.environ.get("BTF_INDEX_DIR"):
         return Path(os.environ["BTF_INDEX_DIR"]) / stamp
     if os.access(rel.root, os.W_OK):
         return rel.root / ".btf_index" / stamp
-    return Path.home() / ".cache/btf_tools" / stamp
+    return Path.home() / ".cache/futuresearch_btf" / stamp
 
 
 @lru_cache(maxsize=4)
@@ -417,12 +417,12 @@ def _open_or_build(rel: Release):
     path = _index_dir(rel)
     done = path / "DONE"
     if path.exists() and not done.exists():
-        # btf_tools 0.5.3 and earlier built in place: an interrupted build left this
+        # 0.5.3 and earlier built in place: an interrupted build left this
         shutil.rmtree(path, ignore_errors=True)
     if not done.exists():
         # stderr, not stdout: under `serve`, stdout is the MCP protocol stream
         print(
-            f"btf_tools: indexing {len(rel.pages):,} pages into {path} (once per release)",
+            f"futuresearch_btf: indexing {len(rel.pages):,} pages into {path} (once per release)",
             file=sys.stderr,
             flush=True,
         )

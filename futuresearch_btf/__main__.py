@@ -1,4 +1,4 @@
-"""btf_tools command line: questions, search, serve, serve-http, run, schemas, score."""
+"""futuresearch_btf command line: questions, search, serve, serve-http, run, schemas, score."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def main() -> None:
 
 
 def _main() -> None:
-    ap = argparse.ArgumentParser(prog="python -m btf_tools")
+    ap = argparse.ArgumentParser(prog="python -m futuresearch_btf")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     qs = sub.add_parser("questions", help="list the question ids, types and questions")
@@ -159,7 +159,7 @@ def _main() -> None:
     )
     w.add_argument(
         "--token",
-        help="require `Authorization: Bearer <token>` (default: $BTF_TOOLS_TOKEN)",
+        help="require `Authorization: Bearer <token>` (default: $FUTURESEARCH_BTF_TOKEN)",
     )
     w.add_argument("--quiet", action="store_true", help="no per-request log lines")
     w.add_argument(
@@ -186,7 +186,7 @@ def _main() -> None:
         except UnknownQuestion:
             raise SystemExit(
                 f"no question {a.question_id!r} in {a.data}; "
-                f"`python -m btf_tools questions --data {a.data}` lists them"
+                f"`python -m futuresearch_btf questions --data {a.data}` lists them"
             ) from None
     if a.cmd == "questions":
         from .corpus import Release

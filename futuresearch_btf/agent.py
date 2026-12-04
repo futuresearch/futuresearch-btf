@@ -1,6 +1,6 @@
 """Reference forecasting agent: a plain tool-calling loop over LiteLLM.
 
-    python -m btf_tools run --data <release dir> --model anthropic/claude-opus-5-5 --out runs/opus.jsonl
+    python -m futuresearch_btf run --data <release dir> --model anthropic/claude-opus-5-5 --out runs/opus.jsonl
 
 Any model LiteLLM can call with tools works (OpenAI, Anthropic, Gemini, vLLM,
 OpenRouter, ...). The loop is deliberately minimal: the system prompt and the
@@ -21,7 +21,7 @@ system prompt that says there are no tools. `--transcripts DIR` writes each
 question's full conversation (tool results included) to `DIR/<question_id>.json`.
 
 From toolset 2 every line also records how it was made (`_record_settings`): the
-`btf_tools` version, `max_turns` and the caller's `llm_kwargs` with secrets
+package version (`btf_tools`), `max_turns` and the caller's `llm_kwargs` with secrets
 redacted, so a run can be repeated from its file. Toolset 1 lines keep the
 0.2.1 shape.
 """
@@ -79,7 +79,7 @@ def _record_settings(
 ) -> None:
     """What every line records about the run beyond the forecast. Toolset 1 lines are exactly
     the 0.2.1 shape (plus `model_cutoff` when given); later toolsets say which tools, which
-    btf_tools, how many turns and which model-call settings made them."""
+    package version, how many turns and which model-call settings made them."""
     if toolset != 1:
         rec["toolset"] = toolset
         rec["btf_tools"] = __version__

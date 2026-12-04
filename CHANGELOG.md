@@ -1,4 +1,4 @@
-# btf_tools changes
+# futuresearch-btf changes
 
 Toolsets are frozen once publicly released (toolset 3 from 0.5.4): a run can always be repeated with the toolset it
 used (see `INTEGRATING.md`, section 6).
@@ -10,10 +10,14 @@ The first release on PyPI. One sentence a model sees changes; toolsets 1 and 2 a
 - **Toolset 3's `search` no longer names The Conversation and ProPublica** as possible sources of openly licensed
   news (`tools.CORPUS_NOTE`): BTF-3 open has no page from either. Runs made with 0.5.1 to 0.5.3, the leaderboard's
   among them, saw the earlier sentence. Toolset 3 is frozen from this version.
+- **The package imports as `futuresearch_btf`**, and its commands run as `python -m futuresearch_btf` (or
+  `futuresearch-btf` once installed). Versions before 0.5.4 imported as `btf_tools`. The token variable is now
+  `FUTURESEARCH_BTF_TOKEN` and the fallback index folder `~/.cache/futuresearch_btf/`. Run files and
+  `/v1/health` keep the field `btf_tools` for the version.
 - **A README**, for PyPI and GitHub.
 - **The wheel carries only the code's licence** (`LICENSE-code.txt`). The dataset cards and licences are no longer in
   the package.
-- **The command line exits quietly when its reader stops early**, as in `python -m btf_tools questions ... | head`,
+- **The command line exits quietly when its reader stops early**, as in `python -m futuresearch_btf questions ... | head`,
   instead of printing a `BrokenPipeError` traceback.
 - **Reading a page refuses a corpus file replaced after the release was opened** (a newer revision downloaded into
   the same folder under a running server), instead of serving one page's text under another page's id. Open the

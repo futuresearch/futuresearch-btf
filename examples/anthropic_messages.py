@@ -6,7 +6,7 @@
 The API key comes from ANTHROPIC_API_KEY as usual. This is a starting point for wiring your
 harness, not the reference agent. It ends a question the way the reference agent does (see
 LAST_TURN below), but it does not count searches and reads, cache prompts or keep transcripts,
-and its model settings are the SDK's defaults, so publish numbers from `python -m btf_tools run`.
+and its model settings are the SDK's defaults, so publish numbers from `python -m futuresearch_btf run`.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import argparse
 import json
 from pathlib import Path
 
-from btf_tools import Release, schemas
+from futuresearch_btf import Release, schemas
 
 NUDGE = "Use one of the tools: search, read_page, or submit_forecast."
 # The reference agent's ending: on the last turn the model is told to submit, research calls are

@@ -2,13 +2,13 @@
 
 This file is the contract between a release and any forecaster run on it: what to show the model, what answer to
 send back, which evidence the forecaster may use, how forecasts are scored and what to report with a result. The
-reference agent in this package (`python -m btf_tools run`) follows it, so it doubles as a worked example.
+reference agent in this package (`python -m futuresearch_btf run`) follows it, so it doubles as a worked example.
 
 Some BTF releases have numeric questions. BTF-3 open has only binary ones, so you can skip everything about `cdf`
 and cutpoints.
 
-It describes `btf_tools` 0.5.4; `CHANGELOG.md` lists what changed between versions. To see the installed
-version, run `python -c "import btf_tools; print(btf_tools.__version__)"`.
+It describes `futuresearch-btf` 0.5.4; `CHANGELOG.md` lists what changed between versions. To see the installed
+version, run `python -c "import futuresearch_btf; print(futuresearch_btf.__version__)"`.
 
 ## What a release contains
 
@@ -35,13 +35,13 @@ The tools need Python 3.11 or later. Install them with `pip install futuresearch
 `agent` extra for the reference agent and `mcp` for the MCP server, e.g. `pip install "futuresearch-btf[agent]"`.
 
 The first search builds a local index of the corpus and keeps it in `<release>/.btf_index/` (or
-`~/.cache/btf_tools/` if the release directory is read-only, or the folder in the `BTF_INDEX_DIR` environment
+`~/.cache/futuresearch_btf/` if the release directory is read-only, or the folder in the `BTF_INDEX_DIR` environment
 variable when that is set). A release updated in place gets a new index automatically. This happens once. How
 long it takes depends on the corpus, and the dataset card gives the figures for its release. For BTF-3 open (about
 250,000 pages) it takes about five minutes and up to 4 GB of memory, and the index needs about 5 GB of disk; after
 that, a process searching it uses about 1 GB of memory for one question and up to about 3.5 GB once it has served
 every question, as a full run does. Build it before you start parallel workers or MCP servers, with
-`Release(<release>).build_index()` or one `python -m btf_tools search --data <release> --question-id <id> "test"`:
+`Release(<release>).build_index()` or one `python -m futuresearch_btf search --data <release> --question-id <id> "test"`:
 two processes building it at the same time can get in each other's way, and a first search inside an MCP session
 may hit your client's timeout.
 
@@ -69,7 +69,7 @@ more.
   probability that the resolved value is below `cutpoint_1`, the second that it is below `cutpoint_2`, and so on.
   "Below" is strict: a value equal to a cutpoint is not below it.
 
-`btf_tools.validate(rel.question(question_id), probability, cdf)` returns `None` for a well-formed answer and a
+`futuresearch_btf.validate(rel.question(question_id), probability, cdf)` returns `None` for a well-formed answer and a
 short message saying what is wrong otherwise; pass `None` for the argument your question type does not use. The
 scorer runs the same check on every line (section 5), after reading numeric strings such as `"0.3"` as numbers,
 so an answer that fails it is not scored.
@@ -89,7 +89,7 @@ A JSONL file: one JSON object per line, one line per question.
 | `model_cutoff` | recommended | The model's training data cutoff, `YYYY-MM` or `YYYY-MM-DD`, or `unknown` |
 | `closed_book` | optional | `true` if the forecaster did no research |
 | `toolset` | optional | The tool definitions the run used (section 6); 1 if absent |
-| `btf_tools` | recommended | The `btf_tools` version that served the tools |
+| `btf_tools` | recommended | The `futuresearch-btf` version that served the tools |
 | `error` | optional | Only on a line with no forecast: why there is none. The question then counts as failed (even `"error": false` does: leave the field out on success) |
 
 ```jsonl
@@ -155,7 +155,7 @@ already knows, and nothing else.**
 ## 5. Scoring
 
 ```bash
-python -m btf_tools score --data <release> --runs forecasts.jsonl
+python -m futuresearch_btf score --data <release> --runs forecasts.jsonl
 ```
 
 - **Binary:** the Brier score, (probability - outcome)², with outcome 1 for YES and 0 for NO.
@@ -182,7 +182,7 @@ The mean covers scored questions only, so report the other counts next to it. A 
 comparable with a mean over all of them, so rerun failed and missing questions: rerun with the same `--out`, the
 reference agent and the example harnesses retry only those. If some still fail, also report the mean with each
 failed or missing binary question scored as 0.25, the score of a 0.5 forecast. In Python,
-`btf_tools.score.score(release_dir, runs_file)` prints the same summary and returns a table with one row per
+`futuresearch_btf.score.score(release_dir, runs_file)` prints the same summary and returns a table with one row per
 question: `question_id`, `question_type`, `model`, `status`, `score` and `problem`.
 
 ## 6. Connecting your harness
@@ -192,7 +192,7 @@ the one you want.
 
 ### Your own agent loop
 
-Most agent loops give the model a list of tool definitions and run each tool call the model makes. `btf_tools`
+Most agent loops give the model a list of tool definitions and run each tool call the model makes. `futuresearch_btf`
 supplies both: the definitions in the format your model API takes, and one function that runs any call against
 the right question's pages. With the OpenAI SDK the wiring looks like this:
 
@@ -201,7 +201,7 @@ the right question's pages. With the OpenAI SDK the wiring looks like this:
 import json
 import os
 from openai import OpenAI
-from btf_tools import Release, schemas
+from futuresearch_btf import Release, schemas
 
 client = OpenAI()
 rel = Release("<release>")
@@ -243,7 +243,7 @@ Responses API, which returns calls as `function_call` items and gets `call.argum
 each Responses definition says `"strict": false`; keep it. For a closed-book run, use
 `rel.prompt(question_id, closed_book=True)`, `schemas(..., closed_book=True)` and
 `call_tool(..., closed_book=True)`; the examples and the MCP server only do research runs. For a harness not
-written in Python, use the HTTP server below (or `python -m btf_tools schemas --format ...` for the definitions
+written in Python, use the HTTP server below (or `python -m futuresearch_btf schemas --format ...` for the definitions
 alone).
 
 **Toolsets.** The tool definitions and their behaviour come in numbered toolsets, and a released toolset never
@@ -260,10 +260,10 @@ the first BTF-3 open runs:
 - `submit_forecast` keeps only cited ids that name a page the question can see, and records the rest as
   `invalid_cited_doc_ids`.
 
-Toolset 2 (btf_tools 0.4.x) reads pages by `doc_id` or by URL, takes `cited_doc_ids` with a forecast, and refuses a
-search without a query. Toolset 1 is what btf_tools 0.2.1 to 0.3.x offered. Use toolsets 1 and 2 only to repeat a
+Toolset 2 (0.4.x) reads pages by `doc_id` or by URL, takes `cited_doc_ids` with a forecast, and refuses a
+search without a query. Toolset 1 is what 0.2.1 to 0.3.x offered. Use toolsets 1 and 2 only to repeat a
 run made with them; each line of a run file says which toolset it used (a line without `toolset` used toolset 1).
-`schemas(..., toolset=2)` with `call_tool(..., toolset=2)`, or `python -m btf_tools run --toolset 2`, reproduces
+`schemas(..., toolset=2)` with `call_tool(..., toolset=2)`, or `python -m futuresearch_btf run --toolset 2`, reproduces
 toolset 2, and the same goes for 1. Pass the same toolset to `schemas` and `call_tool`.
 
 **What `call_tool` does.** `rel.call_tool(question_id, name, args)` runs one tool call for one question. `args`
@@ -307,8 +307,8 @@ message), `code`, `is_error`, `forecast` (set when a forecast was accepted: `que
 One process serves the whole release over HTTP, JSON in and out. It needs nothing beyond the core install:
 
 ```bash
-export BTF_TOOLS_TOKEN=...   # optional; better than --token, which other users of the machine can see
-python -m btf_tools serve-http --data <release> --port 8765
+export FUTURESEARCH_BTF_TOKEN=...   # optional; better than --token, which other users of the machine can see
+python -m futuresearch_btf serve-http --data <release> --port 8765
 ```
 
 It listens on this machine only (`--host 127.0.0.1`) unless told otherwise; `--port 0` picks a free port. It builds
@@ -330,7 +330,7 @@ turns `get_question` on). Give the model `text` as the tool's result: it is exac
 reference agent show a model, so do not re-serialise `output`. For example:
 
 ```bash
-H="Authorization: Bearer $BTF_TOOLS_TOKEN"
+H="Authorization: Bearer $FUTURESEARCH_BTF_TOKEN"
 curl -s -H "$H" "localhost:8765/v1/tools?format=anthropic"
 curl -s -H "$H" localhost:8765/v1/call \
   -d '{"question_id": "<id>", "name": "search", "args": {"query": "FCC open meeting agenda"}}'
@@ -359,7 +359,7 @@ whole page (up to 1,000,000 characters, with `chars` and `truncated`) instead of
 Any model that LiteLLM can call with tools:
 
 ```bash
-python -m btf_tools run --data <release> --model <litellm model string> --out runs/mine.jsonl
+python -m futuresearch_btf run --data <release> --model <litellm model string> --out runs/mine.jsonl
 ```
 
 `--max-turns` caps the model's turns (default 30). Research calls are refused on the last one, and the model then
@@ -371,7 +371,7 @@ existing lines, so use a new `--out` for each configuration. `--toolset 2` or `-
 an older toolset, and `--model-cutoff 2026-03` records the model's cutoff on every line.
 
 To see what the model's `search` returns for a query, run
-`python -m btf_tools search --data <release> --question-id <id> "your query"`. It goes through `call_tool`, so it
+`python -m futuresearch_btf search --data <release> --question-id <id> "your query"`. It goes through `call_tool`, so it
 gives exactly the results a model gets (10 by default, `-k` for more, `--toolset` for an older toolset), one JSON
 line per result.
 
@@ -380,7 +380,7 @@ line per result.
 For a harness that speaks MCP:
 
 ```bash
-python -m btf_tools serve --data <release> --question-id <id> --out forecast.json
+python -m futuresearch_btf serve --data <release> --question-id <id> --out forecast.json
 ```
 
 This starts one MCP server (stdio) for one question, with the latest toolset's tools (toolset 3):
@@ -410,7 +410,7 @@ stays as it was, so use a new `--out` per question and write the `error` line yo
 folder `--out` is in. Most MCP clients take a configuration like this, one server per question:
 
 ```json
-{"mcpServers": {"btf": {"command": "python", "args": ["-m", "btf_tools", "serve", "--data", "/data/btf3open",
+{"mcpServers": {"btf": {"command": "python", "args": ["-m", "futuresearch_btf", "serve", "--data", "/data/btf3open",
   "--question-id", "<question_id>", "--out", "/runs/<question_id>.json"]}}}
 ```
 
@@ -418,7 +418,7 @@ folder `--out` is in. Most MCP clients take a configuration like this, one serve
 
 `rel.view(question_id)` returns a `QuestionView` with `search(query, max_results)` and `read_page(doc_id, page)`,
 scoped to the question's window, for code that wants the results without the tool-call layer.
-`btf_tools.render(question_row, closed_book=False)` is the function behind `Release.prompt`. To build your own
+`futuresearch_btf.render(question_row, closed_book=False)` is the function behind `Release.prompt`. To build your own
 retriever instead, apply the window rule in section 4 to `corpus/pages.parquet`. `rel.question(question_id)` and
 `rel.questions` return whole rows, `resolution` included, so never pass them to a model as they are.
 
@@ -462,10 +462,10 @@ A missing value or 0 means the default (10 results, page 1).
 A released toolset never changes: toolsets 1, 2 and 3 keep their definitions, behaviour and messages in every later
 version (toolset 3 as it is from 0.5.4, the first public version), in the Python API, the HTTP server
 and the reference agent (the MCP server serves the latest). The HTTP endpoints under `/v1` follow the same rules as
-the Python API. Within a minor version (now 0.5.x) these stay as they are too: the names `btf_tools` exports
+the Python API. Within a minor version (now 0.5.x) these stay as they are too: the names `futuresearch_btf` exports
 (`Release` and its methods `question_ids`, `question`, `questions`, `prompt`, `view`, `build_index` and
 `call_tool`; `QuestionView`, `schemas`, `ToolResult`, `ERROR_CODES`, `UnknownQuestion`, `render`, `validate`),
-`btf_tools.score.score`, the commands (0.5.2 changed what `search` prints, before any 0.5.x release was public), and
+`futuresearch_btf.score.score`, the commands (0.5.2 changed what `search` prints, before any 0.5.x release was public), and
 everything a model is shown: the tools, their definitions, the prompts
 and the error messages. Patch releases (0.5.2, ...) only add what a model does not see, such as error codes,
 `ToolResult` fields, run-file fields, command options or Python functions, so ignore ones you do not know. New
@@ -481,7 +481,7 @@ When you share a score, include:
   each `hf download` pins one). After a plain `hf download`, the first line of a `.metadata` file is the commit
   that file came from: `<release>/.cache/huggingface/download/questions.parquet.metadata` for the questions and
   `<release>/corpus/.cache/huggingface/download/pages.parquet.metadata` for the corpus;
-- the `btf_tools` version;
+- the `futuresearch-btf` version;
 - the model and its training cutoff;
 - the harness: the reference agent or your own, closed-book or with research, and whether network access was off;
 - the toolset (the `toolset` field on each line), or a description of your own tools;
@@ -494,11 +494,11 @@ When you share a score, include:
 
 Publishing the forecast file lets others rescore it question by question. This computes the intervals with a
 percentile bootstrap over questions (5,000 resamples), the method the BTF-3 open leaderboard uses. It needs only
-`btf_tools` and the packages it installs:
+`futuresearch-btf` and the packages it installs:
 
 ```python
 import numpy as np
-from btf_tools.score import score
+from futuresearch_btf.score import score
 
 release = "btf3open"   # the folder you downloaded the release to
 a = score(release, "runs/a.jsonl", echo=False).set_index("question_id")
