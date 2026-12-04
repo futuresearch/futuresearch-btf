@@ -3,7 +3,7 @@
 Toolsets are frozen once publicly released (toolset 3 from 0.5.4): a run can always be repeated with the toolset it
 used (see `INTEGRATING.md`, section 6).
 
-## 0.5.4 (2026-11-27)
+## 0.5.4 (2026-12-04)
 
 The first release on PyPI. One sentence a model sees changes; toolsets 1 and 2 are as before.
 
